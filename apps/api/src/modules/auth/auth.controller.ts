@@ -32,7 +32,7 @@ export const authController = {
 
     async me(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const user = await authService.getUser(req.context.userId)
+            const user = await authService.getUser(req.context.userId, req.context)
 
             res.json({
                 success: true,

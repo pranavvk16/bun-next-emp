@@ -1,6 +1,17 @@
+import dotenv from 'dotenv'
+import { connectDatabase } from '@employee-nest/database'
 import { app } from './app'
 
+dotenv.config()
+
 const PORT = process.env.PORT || 3001
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/employee-nest'
+
+// Connect to Database
+connectDatabase(MONGODB_URI)
+
+
+
 
 // Only log in development
 if (process.env.NODE_ENV !== 'production') {

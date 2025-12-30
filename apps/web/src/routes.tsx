@@ -14,10 +14,12 @@ import { Tenants } from '@/pages/admin/Tenants'
 // Portal Pages
 import { PortalDashboard } from '@/pages/portal/Dashboard'
 
+import { Home } from '@/pages/Home'
+
 const router = createBrowserRouter([
     {
         path: '/',
-        element: <Navigate to="/auth/login" replace />,
+        element: <Home />,
     },
     {
         path: '/auth',

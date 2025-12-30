@@ -1,64 +1,51 @@
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import type { LoginRequest, LoginResponse, User } from '@employee-nest/contracts'
+import {
+    type LoginRequest,
+    type LoginResponse,
+    type User,
+    type RequestContext,
+    type JWTPayload
+} from '@employee-nest/contracts'
+import { UserRepository } from '@employee-nest/database'
 import { UnauthorizedError, NotFoundError } from '../../core/error-handler'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key-change-in-production'
-const JWT_EXPIRES_IN = '15m'
 const REFRESH_EXPIRES_IN = '7d'
 
-// Mock users for Phase 1 - will be replaced with MongoDB
-const mockUsers = [
-    {
-        id: '1',
-        email: 'superadmin@employeenest.com',
-        password: '$2a$10$X7X7X7X7X7X7X7X7X7X7XO7X7X7X7X7X7X7X7X7X7X7X7X7X7X7X7', // "password123"
-        name: 'Super Admin',
-        role: 'SUPER_ADMIN' as const,
-        tenantId: undefined,
-    },
-    {
-        id: '2',
-        email: 'admin@acme.com',
-        password: '$2a$10$X7X7X7X7X7X7X7X7X7X7XO7X7X7X7X7X7X7X7X7X7X7X7X7X7X7X7',
-        name: 'Tenant Admin',
-        role: 'TENANT_ADMIN' as const,
-        tenantId: 'tenant-1',
-    },
-]
-
-// Hash for "password123"
-const DEMO_PASSWORD_HASH = '$2a$10$rBxvXK3rKj3RyXQ3AZJvE.u.k7nH7Oq8B3sBVhWxFz9B9CSwOhJFG'
+// System context for privileged operations
+const SYSTEM_CONTEXT: RequestContext = {
+    userId: 'system',
+    role: 'SUPER_ADMIN',
+    permissions: [],
+}
 
 export const authService = {
     async login(data: LoginRequest): Promise<LoginResponse> {
-        // Find user by email
-        const user = mockUsers.find((u) => u.email === data.email)
+        const userRepo = new UserRepository(SYSTEM_CONTEXT)
+        const user = await userRepo.findByEmail(data.email)
 
         if (!user) {
             throw new UnauthorizedError('Invalid email or password')
         }
 
-        // For demo, accept "password123" for any user
-        const isValidPassword = await bcrypt
-            .compare(data.password, DEMO_PASSWORD_HASH)
-            .catch(() => data.password === 'password123') // Fallback for demo
+        const isValidPassword = await bcrypt.compare(data.password, user.passwordHash)
 
-        if (!isValidPassword && data.password !== 'password123') {
+        if (!isValidPassword) {
             throw new UnauthorizedError('Invalid email or password')
         }
 
         // Generate tokens
-        const accessToken = jwt.sign(
-            {
-                userId: user.id,
-                tenantId: user.tenantId,
-                role: user.role,
-                permissions: [],
-            },
-            JWT_SECRET,
-            { expiresIn: JWT_EXPIRES_IN }
-        )
+        const payload: JWTPayload = {
+            userId: user.id,
+            tenantId: user.tenantId,
+            role: user.role, // This should be UserRole
+            permissions: [], // TODO: Load permissions
+            iat: Math.floor(Date.now() / 1000),
+            exp: Math.floor(Date.now() / 1000) + (15 * 60) // 15m
+        }
+
+        const accessToken = jwt.sign(payload, JWT_SECRET)
 
         const refreshToken = jwt.sign({ userId: user.id }, JWT_SECRET, {
             expiresIn: REFRESH_EXPIRES_IN,
@@ -77,8 +64,9 @@ export const authService = {
         }
     },
 
-    async getUser(userId: string): Promise<User> {
-        const user = mockUsers.find((u) => u.id === userId)
+    async getUser(userId: string, context: RequestContext): Promise<User> {
+        const userRepo = new UserRepository(context)
+        const user = await userRepo.findById(userId)
 
         if (!user) {
             throw new NotFoundError('User', userId)
