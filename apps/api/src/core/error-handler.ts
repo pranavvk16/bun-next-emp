@@ -43,12 +43,7 @@ export class ConflictError extends AppError {
     }
 }
 
-export const errorHandler = (
-    err: Error,
-    _req: Request,
-    res: Response,
-    _next: NextFunction
-) => {
+export const errorHandler = (err: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error('Error:', err)
 
     if (err instanceof AppError) {

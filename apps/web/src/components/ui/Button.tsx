@@ -22,7 +22,18 @@ const sizeClasses = {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-    ({ className = '', variant = 'primary', size = 'md', isLoading, disabled, children, ...props }, ref) => {
+    (
+        {
+            className = '',
+            variant = 'primary',
+            size = 'md',
+            isLoading,
+            disabled,
+            children,
+            ...props
+        },
+        ref
+    ) => {
         return (
             <button
                 ref={ref}

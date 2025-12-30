@@ -14,49 +14,49 @@ Defines employee compensation components:
 
 ```typescript
 interface SalaryStructure {
-  _id: ObjectId;
-  tenantId: ObjectId;
-  employeeId: ObjectId;
-  
-  // Effective period
-  effectiveFrom: Date;
-  effectiveTo?: Date;
-  isActive: boolean;
-  
-  // Gross salary
-  grossSalary: number;
-  
-  // Earnings
-  earnings: {
-    basic: number;           // Usually 40-50% of gross
-    hra: number;             // House Rent Allowance
-    conveyance: number;
-    medical: number;
-    specialAllowance: number;
-    otherAllowances: SalaryComponent[];
-  };
-  
-  // Deductions
-  deductions: {
-    pf: number;              // Provident Fund
-    esi: number;             // Employee State Insurance
-    pt: number;              // Professional Tax
-    tds: number;             // Tax Deducted at Source
-    otherDeductions: SalaryComponent[];
-  };
-  
-  // Net salary (calculated)
-  netSalary: number;
-  
-  createdAt: Date;
-  updatedAt: Date;
+    _id: ObjectId
+    tenantId: ObjectId
+    employeeId: ObjectId
+
+    // Effective period
+    effectiveFrom: Date
+    effectiveTo?: Date
+    isActive: boolean
+
+    // Gross salary
+    grossSalary: number
+
+    // Earnings
+    earnings: {
+        basic: number // Usually 40-50% of gross
+        hra: number // House Rent Allowance
+        conveyance: number
+        medical: number
+        specialAllowance: number
+        otherAllowances: SalaryComponent[]
+    }
+
+    // Deductions
+    deductions: {
+        pf: number // Provident Fund
+        esi: number // Employee State Insurance
+        pt: number // Professional Tax
+        tds: number // Tax Deducted at Source
+        otherDeductions: SalaryComponent[]
+    }
+
+    // Net salary (calculated)
+    netSalary: number
+
+    createdAt: Date
+    updatedAt: Date
 }
 
 interface SalaryComponent {
-  name: string;
-  amount: number;
-  type: 'FIXED' | 'PERCENTAGE';
-  percentageOf?: string; // e.g., "basic"
+    name: string
+    amount: number
+    type: 'FIXED' | 'PERCENTAGE'
+    percentageOf?: string // e.g., "basic"
 }
 ```
 
@@ -68,33 +68,33 @@ A snapshot of payroll calculation for a pay period:
 
 ```typescript
 interface PayrollRun {
-  _id: ObjectId;
-  tenantId: ObjectId;
-  
-  // Period
-  month: number;
-  year: number;
-  
-  // Status
-  status: 'DRAFT' | 'PROCESSING' | 'COMPLETED' | 'APPROVED' | 'PAID';
-  
-  // Summary
-  totalEmployees: number;
-  totalGross: number;
-  totalDeductions: number;
-  totalNet: number;
-  
-  // Individual results
-  results: PayrollResult[];
-  
-  // Approval
-  approvedBy?: ObjectId;
-  approvedAt?: Date;
-  
-  // Metadata
-  createdBy: ObjectId;
-  createdAt: Date;
-  updatedAt: Date;
+    _id: ObjectId
+    tenantId: ObjectId
+
+    // Period
+    month: number
+    year: number
+
+    // Status
+    status: 'DRAFT' | 'PROCESSING' | 'COMPLETED' | 'APPROVED' | 'PAID'
+
+    // Summary
+    totalEmployees: number
+    totalGross: number
+    totalDeductions: number
+    totalNet: number
+
+    // Individual results
+    results: PayrollResult[]
+
+    // Approval
+    approvedBy?: ObjectId
+    approvedAt?: Date
+
+    // Metadata
+    createdBy: ObjectId
+    createdAt: Date
+    updatedAt: Date
 }
 ```
 
@@ -106,50 +106,50 @@ Individual employee payroll calculation:
 
 ```typescript
 interface PayrollResult {
-  employeeId: ObjectId;
-  employeeName: string;
-  employeeCode: string;
-  department: string;
-  
-  // Attendance impact
-  workingDays: number;
-  presentDays: number;
-  absentDays: number;
-  lopDays: number;
-  
-  // Earnings
-  earnings: {
-    basic: number;
-    hra: number;
-    conveyance: number;
-    medical: number;
-    specialAllowance: number;
-    overtime: number;
-    bonus: number;
-    arrears: number;
-    otherEarnings: PayrollComponent[];
-    totalEarnings: number;
-  };
-  
-  // Deductions
-  deductions: {
-    pf: number;
-    esi: number;
-    pt: number;
-    tds: number;
-    lop: number;
-    advances: number;
-    loans: number;
-    otherDeductions: PayrollComponent[];
-    totalDeductions: number;
-  };
-  
-  // Net
-  grossSalary: number;
-  netSalary: number;
-  
-  // Status
-  status: 'CALCULATED' | 'ADJUSTED' | 'FINALIZED';
+    employeeId: ObjectId
+    employeeName: string
+    employeeCode: string
+    department: string
+
+    // Attendance impact
+    workingDays: number
+    presentDays: number
+    absentDays: number
+    lopDays: number
+
+    // Earnings
+    earnings: {
+        basic: number
+        hra: number
+        conveyance: number
+        medical: number
+        specialAllowance: number
+        overtime: number
+        bonus: number
+        arrears: number
+        otherEarnings: PayrollComponent[]
+        totalEarnings: number
+    }
+
+    // Deductions
+    deductions: {
+        pf: number
+        esi: number
+        pt: number
+        tds: number
+        lop: number
+        advances: number
+        loans: number
+        otherDeductions: PayrollComponent[]
+        totalDeductions: number
+    }
+
+    // Net
+    grossSalary: number
+    netSalary: number
+
+    // Status
+    status: 'CALCULATED' | 'ADJUSTED' | 'FINALIZED'
 }
 ```
 
@@ -195,18 +195,18 @@ Loss of Pay based on attendance:
 
 ```typescript
 function calculateLOP(
-  salary: SalaryStructure,
-  attendance: AttendancePayrollData,
-  workingDaysInMonth: number
+    salary: SalaryStructure,
+    attendance: AttendancePayrollData,
+    workingDaysInMonth: number
 ): number {
-  const { absentDays, halfDays } = attendance;
-  const lopDays = absentDays + (halfDays * 0.5);
-  
-  // Per-day salary
-  const perDaySalary = salary.grossSalary / workingDaysInMonth;
-  
-  // LOP amount
-  return lopDays * perDaySalary;
+    const { absentDays, halfDays } = attendance
+    const lopDays = absentDays + halfDays * 0.5
+
+    // Per-day salary
+    const perDaySalary = salary.grossSalary / workingDaysInMonth
+
+    // LOP amount
+    return lopDays * perDaySalary
 }
 ```
 
@@ -219,16 +219,16 @@ function calculateLOP(
 ```typescript
 // Employee: 12% of Basic
 // Employer: 12% of Basic (8.33% EPS + 3.67% EPF)
-const PF_EMPLOYEE_RATE = 0.12;
-const PF_EMPLOYER_RATE = 0.12;
-const PF_WAGE_CEILING = 15000; // Monthly limit
+const PF_EMPLOYEE_RATE = 0.12
+const PF_EMPLOYER_RATE = 0.12
+const PF_WAGE_CEILING = 15000 // Monthly limit
 
 function calculatePF(basic: number): { employee: number; employer: number } {
-  const pfWage = Math.min(basic, PF_WAGE_CEILING);
-  return {
-    employee: Math.round(pfWage * PF_EMPLOYEE_RATE),
-    employer: Math.round(pfWage * PF_EMPLOYER_RATE),
-  };
+    const pfWage = Math.min(basic, PF_WAGE_CEILING)
+    return {
+        employee: Math.round(pfWage * PF_EMPLOYEE_RATE),
+        employer: Math.round(pfWage * PF_EMPLOYER_RATE),
+    }
 }
 ```
 
@@ -238,17 +238,17 @@ function calculatePF(basic: number): { employee: number; employer: number } {
 // Applicable if gross <= 21000
 // Employee: 0.75%
 // Employer: 3.25%
-const ESI_CEILING = 21000;
-const ESI_EMPLOYEE_RATE = 0.0075;
-const ESI_EMPLOYER_RATE = 0.0325;
+const ESI_CEILING = 21000
+const ESI_EMPLOYEE_RATE = 0.0075
+const ESI_EMPLOYER_RATE = 0.0325
 
 function calculateESI(gross: number): { employee: number; employer: number } | null {
-  if (gross > ESI_CEILING) return null;
-  
-  return {
-    employee: Math.round(gross * ESI_EMPLOYEE_RATE),
-    employer: Math.round(gross * ESI_EMPLOYER_RATE),
-  };
+    if (gross > ESI_CEILING) return null
+
+    return {
+        employee: Math.round(gross * ESI_EMPLOYEE_RATE),
+        employer: Math.round(gross * ESI_EMPLOYER_RATE),
+    }
 }
 ```
 
@@ -258,9 +258,9 @@ State-specific. Example for Karnataka:
 
 ```typescript
 function calculatePT_Karnataka(gross: number): number {
-  if (gross <= 15000) return 0;
-  if (gross <= 25000) return 200;
-  return 200; // Max 200/month in Karnataka
+    if (gross <= 15000) return 0
+    if (gross <= 25000) return 200
+    return 200 // Max 200/month in Karnataka
 }
 ```
 
@@ -297,17 +297,20 @@ GET    /api/payroll/report/:month          # Monthly report
 ## Reports
 
 ### Monthly Payroll Summary
+
 - Total gross, deductions, net
 - Statutory contributions (PF, ESI, PT)
 - Department-wise breakdown
 
 ### Payslip
+
 - Employee earnings breakdown
 - Deductions with details
 - Net pay
 - YTD totals
 
 ### Statutory Reports
+
 - PF ECR (Electronic Challan cum Return)
 - ESI Monthly Contribution
 - PT Monthly Statement

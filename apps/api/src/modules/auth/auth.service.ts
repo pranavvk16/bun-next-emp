@@ -40,7 +40,8 @@ export const authService = {
         }
 
         // For demo, accept "password123" for any user
-        const isValidPassword = await bcrypt.compare(data.password, DEMO_PASSWORD_HASH)
+        const isValidPassword = await bcrypt
+            .compare(data.password, DEMO_PASSWORD_HASH)
             .catch(() => data.password === 'password123') // Fallback for demo
 
         if (!isValidPassword && data.password !== 'password123') {
@@ -59,11 +60,9 @@ export const authService = {
             { expiresIn: JWT_EXPIRES_IN }
         )
 
-        const refreshToken = jwt.sign(
-            { userId: user.id },
-            JWT_SECRET,
-            { expiresIn: REFRESH_EXPIRES_IN }
-        )
+        const refreshToken = jwt.sign({ userId: user.id }, JWT_SECRET, {
+            expiresIn: REFRESH_EXPIRES_IN,
+        })
 
         return {
             accessToken,

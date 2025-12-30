@@ -12,12 +12,12 @@ Transform the existing workspace into an **enterprise-grade, AI-resistant, multi
 
 ### 1.1 Absolute Separation of Concerns
 
-| Layer | Responsibility | Never Does |
-|-------|---------------|------------|
-| Frontend | UI/UX, State Management | Define business rules |
-| Backend | Business Logic, Orchestration | Trust client input for tenant context |
-| Contracts | Type definitions, Schemas | Contain logic or framework imports |
-| Database | Data persistence, Migrations | Business logic |
+| Layer     | Responsibility                | Never Does                            |
+| --------- | ----------------------------- | ------------------------------------- |
+| Frontend  | UI/UX, State Management       | Define business rules                 |
+| Backend   | Business Logic, Orchestration | Trust client input for tenant context |
+| Contracts | Type definitions, Schemas     | Contain logic or framework imports    |
+| Database  | Data persistence, Migrations  | Business logic                        |
 
 ### 1.2 AI-First, Not AI-Dependent
 
@@ -36,20 +36,20 @@ Transform the existing workspace into an **enterprise-grade, AI-resistant, multi
 
 ## 2. Technology Stack
 
-| Layer | Technology | Version |
-|-------|-----------|---------|
-| Monorepo | Turborepo | Latest |
-| **Frontend** | **React + Vite** | **React 19, Vite 6** |
-| **Routing** | **React Router** | **7.x** |
-| **Backend** | **Bun + Express** | **Bun 1.x, Express 4.x** |
-| **Runtime** | **Bun** | **1.x (Latest)** |
-| Database | MongoDB | 7.x |
-| ODM | Mongoose | 8.x |
-| Validation | Zod | 3.x |
-| State | Zustand | 5.x |
-| HTTP Client | Axios / Fetch | Latest |
-| Testing | Bun Test + Playwright | Latest |
-| **Package Manager** | **Bun** | **1.x** |
+| Layer               | Technology            | Version                  |
+| ------------------- | --------------------- | ------------------------ |
+| Monorepo            | Turborepo             | Latest                   |
+| **Frontend**        | **React + Vite**      | **React 19, Vite 6**     |
+| **Routing**         | **React Router**      | **7.x**                  |
+| **Backend**         | **Bun + Express**     | **Bun 1.x, Express 4.x** |
+| **Runtime**         | **Bun**               | **1.x (Latest)**         |
+| Database            | MongoDB               | 7.x                      |
+| ODM                 | Mongoose              | 8.x                      |
+| Validation          | Zod                   | 3.x                      |
+| State               | Zustand               | 5.x                      |
+| HTTP Client         | Axios / Fetch         | Latest                   |
+| Testing             | Bun Test + Playwright | Latest                   |
+| **Package Manager** | **Bun**               | **1.x**                  |
 
 ---
 
@@ -243,6 +243,7 @@ employee-nest/
 ### 4.1 `packages/contracts` - Single Source of Truth
 
 **STRICT RULES:**
+
 - TypeScript only
 - Zod schemas mandatory
 - No framework imports (no Express, no React, no MongoDB)
@@ -253,29 +254,30 @@ employee-nest/
 
 ```typescript
 // packages/contracts/auth/login.schema.ts
-import { z } from 'zod';
+import { z } from 'zod'
 
 export const LoginRequestSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-});
+    email: z.string().email(),
+    password: z.string().min(8),
+})
 
 export const LoginResponseSchema = z.object({
-  accessToken: z.string(),
-  refreshToken: z.string(),
-  user: z.object({
-    id: z.string(),
-    email: z.string().email(),
-    role: z.enum(['SUPER_ADMIN', 'TENANT_ADMIN', 'HR', 'MANAGER', 'EMPLOYEE']),
-    tenantId: z.string().optional(), // Not present for Super Admin
-  }),
-});
+    accessToken: z.string(),
+    refreshToken: z.string(),
+    user: z.object({
+        id: z.string(),
+        email: z.string().email(),
+        role: z.enum(['SUPER_ADMIN', 'TENANT_ADMIN', 'HR', 'MANAGER', 'EMPLOYEE']),
+        tenantId: z.string().optional(), // Not present for Super Admin
+    }),
+})
 
-export type LoginRequest = z.infer<typeof LoginRequestSchema>;
-export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+export type LoginRequest = z.infer<typeof LoginRequestSchema>
+export type LoginResponse = z.infer<typeof LoginResponseSchema>
 ```
 
 **Why this works:**
+
 - AI must conform to schemas
 - Backend validates against same schema
 - Frontend consumes exact same shape
@@ -287,50 +289,46 @@ export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 
 ```typescript
 // packages/database/repositories/base.repository.ts
-import { Model, FilterQuery } from 'mongoose';
-import { RequestContext } from '@employee-nest/contracts';
+import { Model, FilterQuery } from 'mongoose'
+import { RequestContext } from '@employee-nest/contracts'
 
 export abstract class BaseRepository<T> {
-  constructor(
-    protected model: Model<T>,
-    protected context: RequestContext
-  ) {}
+    constructor(
+        protected model: Model<T>,
+        protected context: RequestContext
+    ) {}
 
-  // ALL queries automatically scoped to tenant
-  protected getQuery(): FilterQuery<T> {
-    if (!this.context.tenantId) {
-      throw new Error('Tenant context required');
+    // ALL queries automatically scoped to tenant
+    protected getQuery(): FilterQuery<T> {
+        if (!this.context.tenantId) {
+            throw new Error('Tenant context required')
+        }
+        return { tenantId: this.context.tenantId } as FilterQuery<T>
     }
-    return { tenantId: this.context.tenantId } as FilterQuery<T>;
-  }
 
-  async findAll(): Promise<T[]> {
-    return this.model.find(this.getQuery());
-  }
+    async findAll(): Promise<T[]> {
+        return this.model.find(this.getQuery())
+    }
 
-  async findById(id: string): Promise<T | null> {
-    return this.model.findOne({ ...this.getQuery(), _id: id });
-  }
+    async findById(id: string): Promise<T | null> {
+        return this.model.findOne({ ...this.getQuery(), _id: id })
+    }
 
-  async create(data: Partial<T>): Promise<T> {
-    return this.model.create({
-      ...data,
-      tenantId: this.context.tenantId,
-    });
-  }
+    async create(data: Partial<T>): Promise<T> {
+        return this.model.create({
+            ...data,
+            tenantId: this.context.tenantId,
+        })
+    }
 
-  async update(id: string, data: Partial<T>): Promise<T | null> {
-    return this.model.findOneAndUpdate(
-      { ...this.getQuery(), _id: id },
-      data,
-      { new: true }
-    );
-  }
+    async update(id: string, data: Partial<T>): Promise<T | null> {
+        return this.model.findOneAndUpdate({ ...this.getQuery(), _id: id }, data, { new: true })
+    }
 
-  async delete(id: string): Promise<boolean> {
-    const result = await this.model.deleteOne({ ...this.getQuery(), _id: id });
-    return result.deletedCount > 0;
-  }
+    async delete(id: string): Promise<boolean> {
+        const result = await this.model.deleteOne({ ...this.getQuery(), _id: id })
+        return result.deletedCount > 0
+    }
 }
 ```
 
@@ -351,26 +349,26 @@ Request → AuthGuard → TenantGuard → RoleGuard → Controller → Service �
 ```typescript
 // apps/api/src/core/request-context.ts
 export interface RequestContext {
-  userId: string;
-  tenantId?: string;    // Undefined for Super Admin
-  role: UserRole;
-  permissions: string[];
+    userId: string
+    tenantId?: string // Undefined for Super Admin
+    role: UserRole
+    permissions: string[]
 }
 
 // Middleware to parse JWT and hydrate context
 export const requestContextMiddleware = async (req, res, next) => {
-  const token = extractToken(req);
-  const payload = verifyToken(token);
-  
-  req.context = {
-    userId: payload.userId,
-    tenantId: payload.tenantId,
-    role: payload.role,
-    permissions: payload.permissions,
-  };
-  
-  next();
-};
+    const token = extractToken(req)
+    const payload = verifyToken(token)
+
+    req.context = {
+        userId: payload.userId,
+        tenantId: payload.tenantId,
+        role: payload.role,
+        permissions: payload.permissions,
+    }
+
+    next()
+}
 ```
 
 ### 5.3 Module Structure
@@ -461,83 +459,85 @@ export const AppRouter = () => <RouterProvider router={router} />;
 
 ```typescript
 // apps/web/src/services/api.client.ts
-import axios from 'axios';
-import { useAuthStore } from '../stores/auth.store';
+import axios from 'axios'
+import { useAuthStore } from '../stores/auth.store'
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+})
 
 // Attach JWT to every request
 apiClient.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().accessToken;
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+    const token = useAuthStore.getState().accessToken
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+})
 
 // Handle 401 errors
 apiClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      useAuthStore.getState().logout();
-      window.location.href = '/auth/login';
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            useAuthStore.getState().logout()
+            window.location.href = '/auth/login'
+        }
+        return Promise.reject(error)
     }
-    return Promise.reject(error);
-  }
-);
+)
 
-export { apiClient };
+export { apiClient }
 ```
 
 ### 6.3 State Management (Zustand)
 
 ```typescript
 // apps/web/src/stores/auth.store.ts
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { LoginResponse } from '@employee-nest/contracts';
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { LoginResponse } from '@employee-nest/contracts'
 
 interface AuthState {
-  accessToken: string | null;
-  refreshToken: string | null;
-  user: LoginResponse['user'] | null;
-  isAuthenticated: boolean;
-  
-  login: (response: LoginResponse) => void;
-  logout: () => void;
+    accessToken: string | null
+    refreshToken: string | null
+    user: LoginResponse['user'] | null
+    isAuthenticated: boolean
+
+    login: (response: LoginResponse) => void
+    logout: () => void
 }
 
 export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      accessToken: null,
-      refreshToken: null,
-      user: null,
-      isAuthenticated: false,
+    persist(
+        (set) => ({
+            accessToken: null,
+            refreshToken: null,
+            user: null,
+            isAuthenticated: false,
 
-      login: (response) => set({
-        accessToken: response.accessToken,
-        refreshToken: response.refreshToken,
-        user: response.user,
-        isAuthenticated: true,
-      }),
+            login: (response) =>
+                set({
+                    accessToken: response.accessToken,
+                    refreshToken: response.refreshToken,
+                    user: response.user,
+                    isAuthenticated: true,
+                }),
 
-      logout: () => set({
-        accessToken: null,
-        refreshToken: null,
-        user: null,
-        isAuthenticated: false,
-      }),
-    }),
-    { name: 'auth-store' }
-  )
-);
+            logout: () =>
+                set({
+                    accessToken: null,
+                    refreshToken: null,
+                    user: null,
+                    isAuthenticated: false,
+                }),
+        }),
+        { name: 'auth-store' }
+    )
+)
 ```
 
 ### 6.4 ABSOLUTE RULE
@@ -553,54 +553,54 @@ export const useAuthStore = create<AuthState>()(
 
 ### 7.1 Core Collections
 
-| Collection | Tenant-Scoped | Description |
-|------------|--------------|-------------|
-| `tenants` | ❌ | Tenant registry (Super Admin only) |
-| `users` | ✅ | User accounts |
-| `employees` | ✅ | Employee profiles |
-| `departments` | ✅ | Organizational units |
-| `designations` | ✅ | Job titles |
-| `attendance_facts` | ✅ | Immutable punch records |
-| `attendance_statuses` | ✅ | Derived daily status |
-| `leave_requests` | ✅ | Leave applications |
-| `salary_structures` | ✅ | Compensation templates |
-| `payroll_runs` | ✅ | Payroll execution history |
+| Collection            | Tenant-Scoped | Description                        |
+| --------------------- | ------------- | ---------------------------------- |
+| `tenants`             | ❌            | Tenant registry (Super Admin only) |
+| `users`               | ✅            | User accounts                      |
+| `employees`           | ✅            | Employee profiles                  |
+| `departments`         | ✅            | Organizational units               |
+| `designations`        | ✅            | Job titles                         |
+| `attendance_facts`    | ✅            | Immutable punch records            |
+| `attendance_statuses` | ✅            | Derived daily status               |
+| `leave_requests`      | ✅            | Leave applications                 |
+| `salary_structures`   | ✅            | Compensation templates             |
+| `payroll_runs`        | ✅            | Payroll execution history          |
 
 ### 7.2 Attendance Model (Enterprise Correct)
 
 ```typescript
 // AttendanceFact - IMMUTABLE (never updated, only inserted)
 interface AttendanceFact {
-  _id: ObjectId;
-  tenantId: ObjectId;
-  employeeId: ObjectId;
-  punchType: 'IN' | 'OUT';
-  timestamp: Date;
-  source: 'BIOMETRIC' | 'MOBILE' | 'WEB' | 'MANUAL';
-  location?: {
-    latitude: number;
-    longitude: number;
-  };
-  metadata?: Record<string, unknown>;
-  createdAt: Date;
-  // NO UPDATES - Facts are immutable
+    _id: ObjectId
+    tenantId: ObjectId
+    employeeId: ObjectId
+    punchType: 'IN' | 'OUT'
+    timestamp: Date
+    source: 'BIOMETRIC' | 'MOBILE' | 'WEB' | 'MANUAL'
+    location?: {
+        latitude: number
+        longitude: number
+    }
+    metadata?: Record<string, unknown>
+    createdAt: Date
+    // NO UPDATES - Facts are immutable
 }
 
 // AttendanceStatus - DERIVED (computed from facts)
 interface AttendanceStatus {
-  _id: ObjectId;
-  tenantId: ObjectId;
-  employeeId: ObjectId;
-  date: Date;
-  status: 'PRESENT' | 'ABSENT' | 'HALF_DAY' | 'LEAVE' | 'HOLIDAY' | 'WEEK_OFF';
-  firstPunch?: Date;
-  lastPunch?: Date;
-  totalHours?: number;
-  reason?: string;
-  overriddenBy?: ObjectId;
-  overrideReason?: string;
-  createdAt: Date;
-  updatedAt: Date;
+    _id: ObjectId
+    tenantId: ObjectId
+    employeeId: ObjectId
+    date: Date
+    status: 'PRESENT' | 'ABSENT' | 'HALF_DAY' | 'LEAVE' | 'HOLIDAY' | 'WEEK_OFF'
+    firstPunch?: Date
+    lastPunch?: Date
+    totalHours?: number
+    reason?: string
+    overriddenBy?: ObjectId
+    overrideReason?: string
+    createdAt: Date
+    updatedAt: Date
 }
 ```
 
@@ -668,19 +668,20 @@ interface AttendanceStatus {
 
 **Goal:** Tenant creation + first login
 
-| Task | Description | Priority |
-|------|-------------|----------|
-| Initialize Turborepo | Set up monorepo with pnpm workspaces | P0 |
-| Create `packages/contracts` | Core schemas for auth, tenant | P0 |
-| Create `packages/database` | MongoDB models + BaseRepository | P0 |
-| Create `apps/api` | Express with guards, auth module | P0 |
-| Create `apps/web` | React + Vite with routing | P0 |
-| Super Admin creates tenant | Admin portal UI | P0 |
-| Auto-create tenant user | First HR/Admin user | P0 |
-| Login flow | JWT authentication | P0 |
-| Hydration endpoint | Load tenant settings on app init | P0 |
+| Task                        | Description                          | Priority |
+| --------------------------- | ------------------------------------ | -------- |
+| Initialize Turborepo        | Set up monorepo with pnpm workspaces | P0       |
+| Create `packages/contracts` | Core schemas for auth, tenant        | P0       |
+| Create `packages/database`  | MongoDB models + BaseRepository      | P0       |
+| Create `apps/api`           | Express with guards, auth module     | P0       |
+| Create `apps/web`           | React + Vite with routing            | P0       |
+| Super Admin creates tenant  | Admin portal UI                      | P0       |
+| Auto-create tenant user     | First HR/Admin user                  | P0       |
+| Login flow                  | JWT authentication                   | P0       |
+| Hydration endpoint          | Load tenant settings on app init     | P0       |
 
 **Validation:**
+
 - [ ] Tenant isolation test
 - [ ] JWT tenant binding test
 - [ ] Login smoke test
@@ -691,14 +692,15 @@ interface AttendanceStatus {
 
 **Goal:** Client portal foundation
 
-| Task | Description | Priority |
-|------|-------------|----------|
-| Departments CRUD | Create, update, list, archive | P0 |
-| Designations CRUD | Job titles with hierarchy | P0 |
-| Locations CRUD | Office locations | P1 |
-| Policy placeholders | Attendance and leave policies | P1 |
+| Task                | Description                   | Priority |
+| ------------------- | ----------------------------- | -------- |
+| Departments CRUD    | Create, update, list, archive | P0       |
+| Designations CRUD   | Job titles with hierarchy     | P0       |
+| Locations CRUD      | Office locations              | P1       |
+| Policy placeholders | Attendance and leave policies | P1       |
 
 **Validation:**
+
 - [ ] Tenant-scoped CRUD tests
 - [ ] Duplicate prevention
 - [ ] Hydration refresh
@@ -709,15 +711,16 @@ interface AttendanceStatus {
 
 **Goal:** Trustworthy attendance data
 
-| Task | Description | Priority |
-|------|-------------|----------|
-| Punch in/out | Capture attendance facts | P0 |
-| AttendanceFact storage | Immutable event store | P0 |
-| AttendanceStatus generation | Daily status derivation | P0 |
-| Manual HR override | Admin corrections with reason | P1 |
-| Attendance reports | Daily/monthly views | P1 |
+| Task                        | Description                   | Priority |
+| --------------------------- | ----------------------------- | -------- |
+| Punch in/out                | Capture attendance facts      | P0       |
+| AttendanceFact storage      | Immutable event store         | P0       |
+| AttendanceStatus generation | Daily status derivation       | P0       |
+| Manual HR override          | Admin corrections with reason | P1       |
+| Attendance reports          | Daily/monthly views           | P1       |
 
 **Validation:**
+
 - [ ] Fact immutability tests
 - [ ] Policy precedence tests
 - [ ] Cross-tenant isolation tests
@@ -728,14 +731,15 @@ interface AttendanceStatus {
 
 **Goal:** Attendance-driven payroll
 
-| Task | Description | Priority |
-|------|-------------|----------|
-| Salary structure | Compensation templates | P0 |
-| LOP calculation | Absence-based deductions | P0 |
-| Payroll preview | Dry-run calculations | P0 |
-| India-specific compliance | PF, ESI, PT, TDS | P1 |
+| Task                      | Description              | Priority |
+| ------------------------- | ------------------------ | -------- |
+| Salary structure          | Compensation templates   | P0       |
+| LOP calculation           | Absence-based deductions | P0       |
+| Payroll preview           | Dry-run calculations     | P0       |
+| India-specific compliance | PF, ESI, PT, TDS         | P1       |
 
 **Validation:**
+
 - [ ] Attendance → Payroll correctness
 - [ ] Edge case tests
 - [ ] Compliance calculations
@@ -746,14 +750,15 @@ interface AttendanceStatus {
 
 **Goal:** Complete HR workflow
 
-| Task | Description | Priority |
-|------|-------------|----------|
-| Employee onboarding | Multi-step wizard | P0 |
-| Role mapping | Position assignments | P0 |
-| Document management | File upload structure | P1 |
-| Lifecycle states | Active, On Notice, Terminated | P1 |
+| Task                | Description                   | Priority |
+| ------------------- | ----------------------------- | -------- |
+| Employee onboarding | Multi-step wizard             | P0       |
+| Role mapping        | Position assignments          | P0       |
+| Document management | File upload structure         | P1       |
+| Lifecycle states    | Active, On Notice, Terminated | P1       |
 
 **Validation:**
+
 - [ ] Onboarding completeness
 - [ ] Role enforcement
 - [ ] Data consistency tests
@@ -764,13 +769,13 @@ interface AttendanceStatus {
 
 ### 10.1 Automated Tests
 
-| Category | Scope | Tools |
-|----------|-------|-------|
-| Unit Tests | Services, Utilities | Bun Test |
-| Isolation Tests | Repositories | Bun Test + MongoDB Memory Server |
-| Contract Tests | Schema validation | Zod + Bun Test |
-| Integration Tests | API endpoints | Supertest |
-| E2E Tests | User flows | Playwright |
+| Category          | Scope               | Tools                            |
+| ----------------- | ------------------- | -------------------------------- |
+| Unit Tests        | Services, Utilities | Bun Test                         |
+| Isolation Tests   | Repositories        | Bun Test + MongoDB Memory Server |
+| Contract Tests    | Schema validation   | Zod + Bun Test                   |
+| Integration Tests | API endpoints       | Supertest                        |
+| E2E Tests         | User flows          | Playwright                       |
 
 ### 10.2 Testing Pattern
 
@@ -792,16 +797,16 @@ interface AttendanceStatus {
 
 ## 11. File Naming Conventions
 
-| Type | Convention | Example |
-|------|-----------|---------|
-| React Components | PascalCase | `AttendanceCard.tsx` |
-| Hooks | camelCase with `use` prefix | `useAttendance.ts` |
-| Stores | camelCase with `.store` suffix | `auth.store.ts` |
-| Services | camelCase with `.service` suffix | `api.client.ts` |
-| Schemas | kebab-case with `.schema` suffix | `login.schema.ts` |
-| Models | kebab-case with `.model` suffix | `user.model.ts` |
-| Repositories | kebab-case with `.repository` suffix | `user.repository.ts` |
-| Controllers | kebab-case with `.controller` suffix | `auth.controller.ts` |
+| Type             | Convention                           | Example              |
+| ---------------- | ------------------------------------ | -------------------- |
+| React Components | PascalCase                           | `AttendanceCard.tsx` |
+| Hooks            | camelCase with `use` prefix          | `useAttendance.ts`   |
+| Stores           | camelCase with `.store` suffix       | `auth.store.ts`      |
+| Services         | camelCase with `.service` suffix     | `api.client.ts`      |
+| Schemas          | kebab-case with `.schema` suffix     | `login.schema.ts`    |
+| Models           | kebab-case with `.model` suffix      | `user.model.ts`      |
+| Repositories     | kebab-case with `.repository` suffix | `user.repository.ts` |
+| Controllers      | kebab-case with `.controller` suffix | `auth.controller.ts` |
 
 ---
 
@@ -824,12 +829,12 @@ Upon approval, implementation order:
 
 This architecture ensures:
 
-| Guarantee | How |
-|-----------|-----|
-| **No hallucination** | Contracts are single source of truth |
-| **Tenant isolation** | Repository pattern with implicit scoping |
-| **Scalability** | Monorepo with clear module boundaries |
-| **AI productivity** | Rules constrain generation to valid patterns |
+| Guarantee                | How                                          |
+| ------------------------ | -------------------------------------------- |
+| **No hallucination**     | Contracts are single source of truth         |
+| **Tenant isolation**     | Repository pattern with implicit scoping     |
+| **Scalability**          | Monorepo with clear module boundaries        |
+| **AI productivity**      | Rules constrain generation to valid patterns |
 | **Enterprise readiness** | Immutable facts, derived status, audit trail |
 
 **Ready to proceed?**

@@ -3,12 +3,12 @@ import { LoginRequestSchema } from '@employee-nest/contracts'
 import { authService } from './auth.service'
 
 export const authController = {
-    async login(req: Request, res: Response, next: NextFunction) {
+    async login(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
             const parsed = LoginRequestSchema.safeParse(req.body)
 
             if (!parsed.success) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     error: {
                         code: 'VALIDATION_ERROR',
@@ -16,6 +16,7 @@ export const authController = {
                         details: parsed.error.errors,
                     },
                 })
+                return
             }
 
             const result = await authService.login(parsed.data)
@@ -29,7 +30,7 @@ export const authController = {
         }
     },
 
-    async me(req: Request, res: Response, next: NextFunction) {
+    async me(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
             const user = await authService.getUser(req.context.userId)
 

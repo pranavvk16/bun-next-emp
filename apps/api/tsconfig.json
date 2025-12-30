@@ -1,20 +1,15 @@
 {
+    "$schema": "https://json.schemastore.org/tsconfig",
     "extends": "@employee-nest/tsconfig/bun.json",
     "compilerOptions": {
         "outDir": "./dist",
         "rootDir": "./src",
         "baseUrl": ".",
         "paths": {
-            "@/*": [
-                "./src/*"
-            ]
-        }
+            "@/*": ["./src/*"]
+        },
+        "types": ["bun-types"]
     },
-    "include": [
-        "src/**/*"
-    ],
-    "exclude": [
-        "node_modules",
-        "dist"
-    ]
+    "include": ["src/**/*"],
+    "exclude": ["node_modules", "dist"]
 }

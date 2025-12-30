@@ -41,10 +41,7 @@ export function Card({ className = '', children, ...props }: CardProps) {
 
 export function CardHeader({ className = '', children, ...props }: CardHeaderProps) {
     return (
-        <div
-            className={`flex flex-col space-y-1.5 p-6 ${className}`}
-            {...props}
-        >
+        <div className={`flex flex-col space-y-1.5 p-6 ${className}`} {...props}>
             {children}
         </div>
     )
@@ -63,10 +60,7 @@ export function CardTitle({ className = '', children, ...props }: CardTitleProps
 
 export function CardDescription({ className = '', children, ...props }: CardDescriptionProps) {
     return (
-        <p
-            className={`text-sm text-muted-foreground ${className}`}
-            {...props}
-        >
+        <p className={`text-sm text-muted-foreground ${className}`} {...props}>
             {children}
         </p>
     )
@@ -82,10 +76,7 @@ export function CardContent({ className = '', children, ...props }: CardContentP
 
 export function CardFooter({ className = '', children, ...props }: CardFooterProps) {
     return (
-        <div
-            className={`flex items-center p-6 pt-0 ${className}`}
-            {...props}
-        >
+        <div className={`flex items-center p-6 pt-0 ${className}`} {...props}>
             {children}
         </div>
     )

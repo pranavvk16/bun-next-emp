@@ -2,7 +2,16 @@ import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { Building2, Eye, EyeOff } from 'lucide-react'
-import { Button, Input, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui'
+import {
+    Button,
+    Input,
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardContent,
+    CardFooter,
+} from '@/components/ui'
 import { useAuthStore } from '@/stores/auth.store'
 import { apiClient } from '@/services/api.client'
 import type { LoginRequest, LoginResponse } from '@employee-nest/contracts'
@@ -16,7 +25,11 @@ export function Login() {
     const location = useLocation()
     const { login } = useAuthStore()
 
-    const { register, handleSubmit, formState: { errors } } = useForm<LoginRequest>()
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<LoginRequest>()
 
     const onSubmit = async (data: LoginRequest) => {
         setError('')
@@ -37,7 +50,9 @@ export function Login() {
             }
         } catch (err: unknown) {
             const axiosError = err as { response?: { data?: { error?: { message?: string } } } }
-            setError(axiosError.response?.data?.error?.message || 'Failed to login. Please try again.')
+            setError(
+                axiosError.response?.data?.error?.message || 'Failed to login. Please try again.'
+            )
         } finally {
             setIsLoading(false)
         }
@@ -48,17 +63,13 @@ export function Login() {
             {/* Mobile logo */}
             <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
                 <Building2 className="h-10 w-10 text-primary" />
-                <span className="text-2xl font-bold text-foreground">
-                    Employee Nest
-                </span>
+                <span className="text-2xl font-bold text-foreground">Employee Nest</span>
             </div>
 
             <Card className="border-0 shadow-xl">
                 <CardHeader className="space-y-1 text-center">
                     <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
-                    <CardDescription>
-                        Enter your credentials to access your account
-                    </CardDescription>
+                    <CardDescription>Enter your credentials to access your account</CardDescription>
                 </CardHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)}>

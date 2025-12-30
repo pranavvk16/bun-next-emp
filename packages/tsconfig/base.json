@@ -1,22 +1,35 @@
 {
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "display": "Base Configuration",
     "compilerOptions": {
         "strict": true,
         "strictNullChecks": true,
+        "strictFunctionTypes": true,
+        "strictBindCallApply": true,
+        "strictPropertyInitialization": true,
+        "noImplicitAny": true,
+        "noImplicitThis": true,
+        "noImplicitReturns": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUncheckedIndexedAccess": true,
+        "useUnknownInCatchVariables": true,
         "esModuleInterop": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
         "resolveJsonModule": true,
         "isolatedModules": true,
-        "noEmit": true,
         "declaration": true,
         "declarationMap": true,
-        "moduleResolution": "bundler",
+        "sourceMap": true,
         "target": "ES2022",
-        "lib": [
-            "ES2022"
-        ]
+        "lib": ["ES2022"],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "allowImportingTsExtensions": true,
+        "noEmit": true,
+        "verbatimModuleSyntax": false
     },
-    "exclude": [
-        "node_modules"
-    ]
+    "exclude": ["node_modules", "dist", "build"]
 }

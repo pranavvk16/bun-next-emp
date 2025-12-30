@@ -12,10 +12,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         return (
             <div className="space-y-2">
                 {label && (
-                    <label
-                        htmlFor={inputId}
-                        className="text-sm font-medium text-foreground"
-                    >
+                    <label htmlFor={inputId} className="text-sm font-medium text-foreground">
                         {label}
                     </label>
                 )}
@@ -34,9 +31,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           `}
                     {...props}
                 />
-                {error && (
-                    <p className="text-sm text-destructive">{error}</p>
-                )}
+                {error && <p className="text-sm text-destructive">{error}</p>}
             </div>
         )
     }

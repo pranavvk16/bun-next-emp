@@ -1,21 +1,31 @@
 {
-  "compilerOptions": {
-    "strict": true,
-    "skipLibCheck": true,
-    "moduleResolution": "bundler"
-  },
-  "references": [
-    {
-      "path": "./packages/contracts"
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "noEmit": true,
+        "declaration": true,
+        "declarationMap": true
     },
-    {
-      "path": "./packages/tsconfig"
-    },
-    {
-      "path": "./apps/web"
-    },
-    {
-      "path": "./apps/api"
-    }
-  ]
+    "references": [
+        {
+            "path": "./apps/web"
+        },
+        {
+            "path": "./apps/api"
+        },
+        {
+            "path": "./packages/contracts"
+        }
+    ],
+    "include": [],
+    "exclude": [
+        "node_modules"
+    ]
 }

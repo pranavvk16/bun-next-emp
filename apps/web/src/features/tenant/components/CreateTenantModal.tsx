@@ -15,7 +15,12 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState('')
 
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<CreateTenantRequest>({
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors },
+    } = useForm<CreateTenantRequest>({
         defaultValues: {
             plan: 'FREE',
         },
@@ -26,7 +31,10 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
         setIsLoading(true)
 
         try {
-            const response = await apiClient.post<{ data: CreateTenantResponse }>('/admin/tenants', data)
+            const response = await apiClient.post<{ data: CreateTenantResponse }>(
+                '/admin/tenants',
+                data
+            )
             reset()
             onSuccess?.(response.data.data)
             onClose()
@@ -57,8 +65,12 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
                             <Building2 className="h-5 w-5 text-primary" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-semibold text-foreground">Create New Tenant</h2>
-                            <p className="text-sm text-muted-foreground">Set up a new organization</p>
+                            <h2 className="text-xl font-semibold text-foreground">
+                                Create New Tenant
+                            </h2>
+                            <p className="text-sm text-muted-foreground">
+                                Set up a new organization
+                            </p>
                         </div>
                     </div>
                     <button
@@ -91,7 +103,10 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
                                 error={errors.name?.message}
                                 {...register('name', {
                                     required: 'Organization name is required',
-                                    minLength: { value: 2, message: 'Name must be at least 2 characters' },
+                                    minLength: {
+                                        value: 2,
+                                        message: 'Name must be at least 2 characters',
+                                    },
                                 })}
                             />
 
@@ -101,11 +116,18 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
                                 error={errors.subdomain?.message}
                                 {...register('subdomain', {
                                     required: 'Subdomain is required',
-                                    minLength: { value: 3, message: 'Subdomain must be at least 3 characters' },
-                                    maxLength: { value: 30, message: 'Subdomain must be at most 30 characters' },
+                                    minLength: {
+                                        value: 3,
+                                        message: 'Subdomain must be at least 3 characters',
+                                    },
+                                    maxLength: {
+                                        value: 30,
+                                        message: 'Subdomain must be at most 30 characters',
+                                    },
                                     pattern: {
                                         value: /^[a-z0-9-]+$/,
-                                        message: 'Only lowercase letters, numbers, and hyphens allowed',
+                                        message:
+                                            'Only lowercase letters, numbers, and hyphens allowed',
                                     },
                                 })}
                             />
@@ -124,7 +146,10 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
                                 error={errors.adminName?.message}
                                 {...register('adminName', {
                                     required: 'Admin name is required',
-                                    minLength: { value: 2, message: 'Name must be at least 2 characters' },
+                                    minLength: {
+                                        value: 2,
+                                        message: 'Name must be at least 2 characters',
+                                    },
                                 })}
                             />
 
@@ -154,14 +179,19 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
                                 error={errors.adminPassword?.message}
                                 {...register('adminPassword', {
                                     required: 'Password is required',
-                                    minLength: { value: 8, message: 'Password must be at least 8 characters' },
+                                    minLength: {
+                                        value: 8,
+                                        message: 'Password must be at least 8 characters',
+                                    },
                                 })}
                             />
                         </div>
 
                         {/* Plan Selection */}
                         <div className="space-y-3">
-                            <label className="text-sm font-medium text-foreground">Subscription Plan</label>
+                            <label className="text-sm font-medium text-foreground">
+                                Subscription Plan
+                            </label>
                             <div className="grid grid-cols-2 gap-3">
                                 {['FREE', 'STARTER', 'PROFESSIONAL', 'ENTERPRISE'].map((plan) => (
                                     <label
@@ -183,7 +213,12 @@ export function CreateTenantModal({ isOpen, onClose, onSuccess }: CreateTenantMo
 
                     {/* Footer */}
                     <div className="flex items-center justify-end gap-3 p-6 border-t border-border bg-muted/30 rounded-b-2xl">
-                        <Button type="button" variant="ghost" onClick={onClose} disabled={isLoading}>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={onClose}
+                            disabled={isLoading}
+                        >
                             Cancel
                         </Button>
                         <Button type="submit" disabled={isLoading}>

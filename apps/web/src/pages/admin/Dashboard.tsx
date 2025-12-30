@@ -43,9 +43,7 @@ export function AdminDashboard() {
                 <h1 className="text-3xl font-bold text-foreground">
                     Welcome back, {user?.name || 'Admin'}
                 </h1>
-                <p className="text-muted-foreground mt-1">
-                    Here's an overview of your platform
-                </p>
+                <p className="text-muted-foreground mt-1">Here's an overview of your platform</p>
             </div>
 
             {/* Stats Grid */}
@@ -60,8 +58,11 @@ export function AdminDashboard() {
                         </CardHeader>
                         <CardContent>
                             <div className="text-3xl font-bold">{stat.value}</div>
-                            <p className={`text-xs mt-1 ${stat.trend === 'up' ? 'text-success' : 'text-muted-foreground'
-                                }`}>
+                            <p
+                                className={`text-xs mt-1 ${
+                                    stat.trend === 'up' ? 'text-success' : 'text-muted-foreground'
+                                }`}
+                            >
                                 {stat.change}
                             </p>
                         </CardContent>
@@ -78,7 +79,10 @@ export function AdminDashboard() {
                     <CardContent>
                         <div className="space-y-4">
                             {['Acme Corp', 'TechStart Inc', 'Global Solutions'].map((name, i) => (
-                                <div key={name} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                                <div
+                                    key={name}
+                                    className="flex items-center justify-between py-2 border-b border-border last:border-0"
+                                >
                                     <div className="flex items-center gap-3">
                                         <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
                                             <Building2 className="h-5 w-5 text-primary" />
@@ -111,9 +115,14 @@ export function AdminDashboard() {
                                 { service: 'Cache', status: 'Operational', color: 'success' },
                                 { service: 'Queue', status: 'Operational', color: 'success' },
                             ].map((item) => (
-                                <div key={item.service} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                                <div
+                                    key={item.service}
+                                    className="flex items-center justify-between py-2 border-b border-border last:border-0"
+                                >
                                     <span className="text-foreground">{item.service}</span>
-                                    <span className={`text-sm px-2 py-1 rounded-full bg-${item.color}/10 text-${item.color}`}>
+                                    <span
+                                        className={`text-sm px-2 py-1 rounded-full bg-${item.color}/10 text-${item.color}`}
+                                    >
                                         {item.status}
                                     </span>
                                 </div>

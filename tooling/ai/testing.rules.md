@@ -1,6 +1,7 @@
 # Testing Rules for AI Code Generation
 
 ## Purpose
+
 This document defines strict testing rules for AI agents. Testing is **mandatory, not optional**. The core principle: **Tests are written BEFORE implementation**.
 
 ---
@@ -34,13 +35,13 @@ This document defines strict testing rules for AI agents. Testing is **mandatory
 
 ## Test Categories
 
-| Category | Scope | Tools | Location |
-|----------|-------|-------|----------|
-| Unit Tests | Functions, Services | Bun Test | `__tests__/` in each module |
-| Isolation Tests | Repositories | Bun Test + MongoDB Memory Server | `packages/database/__tests__/` |
-| Contract Tests | Schema validation | Zod + Bun Test | `packages/contracts/__tests__/` |
-| Integration Tests | API endpoints | Bun Test + Supertest | `apps/api/__tests__/` |
-| E2E Tests | User flows | Playwright | `e2e/` |
+| Category          | Scope               | Tools                            | Location                        |
+| ----------------- | ------------------- | -------------------------------- | ------------------------------- |
+| Unit Tests        | Functions, Services | Bun Test                         | `__tests__/` in each module     |
+| Isolation Tests   | Repositories        | Bun Test + MongoDB Memory Server | `packages/database/__tests__/`  |
+| Contract Tests    | Schema validation   | Zod + Bun Test                   | `packages/contracts/__tests__/` |
+| Integration Tests | API endpoints       | Bun Test + Supertest             | `apps/api/__tests__/`           |
+| E2E Tests         | User flows          | Playwright                       | `e2e/`                          |
 
 ---
 
@@ -81,34 +82,33 @@ e2e/
 ```typescript
 // ❌ BAD - Multiple assertions testing different things
 test('employee service', async () => {
-  const result = await service.create(data);
-  expect(result.id).toBeDefined();
-  expect(result.name).toBe(data.name);
-  
-  const found = await service.findById(result.id);
-  expect(found).toEqual(result);
-  
-  await service.delete(result.id);
-  const deleted = await service.findById(result.id);
-  expect(deleted).toBeNull();
-});
+    const result = await service.create(data)
+    expect(result.id).toBeDefined()
+    expect(result.name).toBe(data.name)
+
+    const found = await service.findById(result.id)
+    expect(found).toEqual(result)
+
+    await service.delete(result.id)
+    const deleted = await service.findById(result.id)
+    expect(deleted).toBeNull()
+})
 
 // ✅ GOOD - One test per behavior
 describe('EmployeeService', () => {
-  describe('create', () => {
-    test('creates employee with valid data', async () => {
-      const result = await service.create(validData);
-      expect(result.id).toBeDefined();
-      expect(result.name).toBe(validData.name);
-    });
-    
-    test('throws error for duplicate email', async () => {
-      await service.create(validData);
-      await expect(service.create(validData))
-        .rejects.toThrow(ConflictError);
-    });
-  });
-});
+    describe('create', () => {
+        test('creates employee with valid data', async () => {
+            const result = await service.create(validData)
+            expect(result.id).toBeDefined()
+            expect(result.name).toBe(validData.name)
+        })
+
+        test('throws error for duplicate email', async () => {
+            await service.create(validData)
+            await expect(service.create(validData)).rejects.toThrow(ConflictError)
+        })
+    })
+})
 ```
 
 ### 2. Use Descriptive Names
@@ -127,17 +127,17 @@ test('throws ValidationError for invalid email format', () => { ... });
 
 ```typescript
 test('calculates LOP correctly for 3 absent days', async () => {
-  // Arrange
-  const salary = 30000;
-  const absentDays = 3;
-  const workingDays = 26;
-  
-  // Act
-  const lop = calculateLOP(salary, absentDays, workingDays);
-  
-  // Assert
-  expect(lop).toBe(3461.54); // (30000/26) * 3
-});
+    // Arrange
+    const salary = 30000
+    const absentDays = 3
+    const workingDays = 26
+
+    // Act
+    const lop = calculateLOP(salary, absentDays, workingDays)
+
+    // Assert
+    expect(lop).toBe(3461.54) // (30000/26) * 3
+})
 ```
 
 ---
@@ -148,78 +148,78 @@ test('calculates LOP correctly for 3 absent days', async () => {
 
 ```typescript
 // apps/api/src/modules/employee/__tests__/employee.repository.test.ts
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import mongoose from 'mongoose';
-import { EmployeeRepository } from '../employee.repository';
-import { EmployeeModel } from '@employee-nest/database';
+import { MongoMemoryServer } from 'mongodb-memory-server'
+import mongoose from 'mongoose'
+import { EmployeeRepository } from '../employee.repository'
+import { EmployeeModel } from '@employee-nest/database'
 
 describe('EmployeeRepository', () => {
-  let mongoServer: MongoMemoryServer;
-  let repo: EmployeeRepository;
-  const tenantId = new mongoose.Types.ObjectId().toString();
-  
-  beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
-    await mongoose.connect(mongoServer.getUri());
-  });
-  
-  afterAll(async () => {
-    await mongoose.disconnect();
-    await mongoServer.stop();
-  });
-  
-  beforeEach(async () => {
-    await EmployeeModel.deleteMany({});
-    repo = new EmployeeRepository(EmployeeModel, { tenantId });
-  });
-  
-  test('findAll returns only current tenant employees', async () => {
-    // Create employees in different tenants
-    const otherTenantId = new mongoose.Types.ObjectId().toString();
-    
-    await EmployeeModel.create({ tenantId, name: 'John' });
-    await EmployeeModel.create({ tenantId: otherTenantId, name: 'Jane' });
-    
-    const result = await repo.findAll();
-    
-    expect(result).toHaveLength(1);
-    expect(result[0].name).toBe('John');
-  });
-});
+    let mongoServer: MongoMemoryServer
+    let repo: EmployeeRepository
+    const tenantId = new mongoose.Types.ObjectId().toString()
+
+    beforeAll(async () => {
+        mongoServer = await MongoMemoryServer.create()
+        await mongoose.connect(mongoServer.getUri())
+    })
+
+    afterAll(async () => {
+        await mongoose.disconnect()
+        await mongoServer.stop()
+    })
+
+    beforeEach(async () => {
+        await EmployeeModel.deleteMany({})
+        repo = new EmployeeRepository(EmployeeModel, { tenantId })
+    })
+
+    test('findAll returns only current tenant employees', async () => {
+        // Create employees in different tenants
+        const otherTenantId = new mongoose.Types.ObjectId().toString()
+
+        await EmployeeModel.create({ tenantId, name: 'John' })
+        await EmployeeModel.create({ tenantId: otherTenantId, name: 'Jane' })
+
+        const result = await repo.findAll()
+
+        expect(result).toHaveLength(1)
+        expect(result[0].name).toBe('John')
+    })
+})
 ```
 
 ### 2. Test Tenant Isolation
 
 ```typescript
 describe('Tenant Isolation', () => {
-  test('cannot access other tenant data by ID', async () => {
-    const otherTenantId = new mongoose.Types.ObjectId().toString();
-    const employee = await EmployeeModel.create({ 
-      tenantId: otherTenantId, 
-      name: 'Jane' 
-    });
-    
-    const result = await repo.findById(employee._id.toString());
-    
-    expect(result).toBeNull(); // Not found in current tenant
-  });
-  
-  test('cannot update other tenant data', async () => {
-    const otherTenantId = new mongoose.Types.ObjectId().toString();
-    const employee = await EmployeeModel.create({ 
-      tenantId: otherTenantId, 
-      name: 'Jane' 
-    });
-    
-    const result = await repo.update(employee._id.toString(), { name: 'Hacked' });
-    
-    expect(result).toBeNull();
-    
-    // Verify original unchanged
-    const original = await EmployeeModel.findById(employee._id);
-    expect(original?.name).toBe('Jane');
-  });
-});
+    test('cannot access other tenant data by ID', async () => {
+        const otherTenantId = new mongoose.Types.ObjectId().toString()
+        const employee = await EmployeeModel.create({
+            tenantId: otherTenantId,
+            name: 'Jane',
+        })
+
+        const result = await repo.findById(employee._id.toString())
+
+        expect(result).toBeNull() // Not found in current tenant
+    })
+
+    test('cannot update other tenant data', async () => {
+        const otherTenantId = new mongoose.Types.ObjectId().toString()
+        const employee = await EmployeeModel.create({
+            tenantId: otherTenantId,
+            name: 'Jane',
+        })
+
+        const result = await repo.update(employee._id.toString(), { name: 'Hacked' })
+
+        expect(result).toBeNull()
+
+        // Verify original unchanged
+        const original = await EmployeeModel.findById(employee._id)
+        expect(original?.name).toBe('Jane')
+    })
+})
 ```
 
 ---
@@ -230,52 +230,52 @@ describe('Tenant Isolation', () => {
 
 ```typescript
 // packages/contracts/__tests__/employee.schema.test.ts
-import { EmployeeSchema, CreateEmployeeRequestSchema } from '../employee';
+import { EmployeeSchema, CreateEmployeeRequestSchema } from '../employee'
 
 describe('EmployeeSchema', () => {
-  test('accepts valid employee data', () => {
-    const validEmployee = {
-      id: '123',
-      tenantId: '456',
-      name: 'John Doe',
-      email: 'john@example.com',
-      status: 'ACTIVE',
-    };
-    
-    const result = EmployeeSchema.safeParse(validEmployee);
-    expect(result.success).toBe(true);
-  });
-  
-  test('rejects invalid email', () => {
-    const invalidEmployee = {
-      id: '123',
-      name: 'John Doe',
-      email: 'not-an-email',
-    };
-    
-    const result = EmployeeSchema.safeParse(invalidEmployee);
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0].path).toContain('email');
-  });
-});
+    test('accepts valid employee data', () => {
+        const validEmployee = {
+            id: '123',
+            tenantId: '456',
+            name: 'John Doe',
+            email: 'john@example.com',
+            status: 'ACTIVE',
+        }
+
+        const result = EmployeeSchema.safeParse(validEmployee)
+        expect(result.success).toBe(true)
+    })
+
+    test('rejects invalid email', () => {
+        const invalidEmployee = {
+            id: '123',
+            name: 'John Doe',
+            email: 'not-an-email',
+        }
+
+        const result = EmployeeSchema.safeParse(invalidEmployee)
+        expect(result.success).toBe(false)
+        expect(result.error?.issues[0].path).toContain('email')
+    })
+})
 ```
 
 ### 2. Ensure Request/Response Compatibility
 
 ```typescript
 describe('API Contract Compatibility', () => {
-  test('CreateEmployeeRequest is subset of Employee', () => {
-    const createRequest = {
-      name: 'John Doe',
-      email: 'john@example.com',
-      departmentId: '789',
-    };
-    
-    // This should not throw - request fields should be valid employee fields
-    const parsed = CreateEmployeeRequestSchema.parse(createRequest);
-    expect(parsed).toBeDefined();
-  });
-});
+    test('CreateEmployeeRequest is subset of Employee', () => {
+        const createRequest = {
+            name: 'John Doe',
+            email: 'john@example.com',
+            departmentId: '789',
+        }
+
+        // This should not throw - request fields should be valid employee fields
+        const parsed = CreateEmployeeRequestSchema.parse(createRequest)
+        expect(parsed).toBeDefined()
+    })
+})
 ```
 
 ---
@@ -286,56 +286,56 @@ describe('API Contract Compatibility', () => {
 
 ```typescript
 // apps/api/__tests__/integration/employee.integration.test.ts
-import request from 'supertest';
-import { app } from '../../src/app';
-import { createTestUser, getAuthToken } from '../helpers';
+import request from 'supertest'
+import { app } from '../../src/app'
+import { createTestUser, getAuthToken } from '../helpers'
 
 describe('Employee API', () => {
-  let authToken: string;
-  
-  beforeAll(async () => {
-    const user = await createTestUser({ role: 'HR' });
-    authToken = await getAuthToken(user);
-  });
-  
-  describe('POST /api/employees', () => {
-    test('creates employee with valid data', async () => {
-      const response = await request(app)
-        .post('/api/employees')
-        .set('Authorization', `Bearer ${authToken}`)
-        .send({
-          name: 'John Doe',
-          email: 'john@example.com',
-          departmentId: '123',
-        });
-      
-      expect(response.status).toBe(201);
-      expect(response.body.success).toBe(true);
-      expect(response.body.data.name).toBe('John Doe');
-    });
-    
-    test('returns 400 for invalid data', async () => {
-      const response = await request(app)
-        .post('/api/employees')
-        .set('Authorization', `Bearer ${authToken}`)
-        .send({
-          name: '',
-          email: 'invalid',
-        });
-      
-      expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
-    });
-    
-    test('returns 401 without auth token', async () => {
-      const response = await request(app)
-        .post('/api/employees')
-        .send({ name: 'John', email: 'john@example.com' });
-      
-      expect(response.status).toBe(401);
-    });
-  });
-});
+    let authToken: string
+
+    beforeAll(async () => {
+        const user = await createTestUser({ role: 'HR' })
+        authToken = await getAuthToken(user)
+    })
+
+    describe('POST /api/employees', () => {
+        test('creates employee with valid data', async () => {
+            const response = await request(app)
+                .post('/api/employees')
+                .set('Authorization', `Bearer ${authToken}`)
+                .send({
+                    name: 'John Doe',
+                    email: 'john@example.com',
+                    departmentId: '123',
+                })
+
+            expect(response.status).toBe(201)
+            expect(response.body.success).toBe(true)
+            expect(response.body.data.name).toBe('John Doe')
+        })
+
+        test('returns 400 for invalid data', async () => {
+            const response = await request(app)
+                .post('/api/employees')
+                .set('Authorization', `Bearer ${authToken}`)
+                .send({
+                    name: '',
+                    email: 'invalid',
+                })
+
+            expect(response.status).toBe(400)
+            expect(response.body.success).toBe(false)
+        })
+
+        test('returns 401 without auth token', async () => {
+            const response = await request(app)
+                .post('/api/employees')
+                .send({ name: 'John', email: 'john@example.com' })
+
+            expect(response.status).toBe(401)
+        })
+    })
+})
 ```
 
 ---
@@ -346,33 +346,31 @@ describe('Employee API', () => {
 
 ```typescript
 // e2e/employee.spec.ts
-import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test'
 
 test.describe('Employee Management', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/auth/login');
-    await page.fill('[name="email"]', 'hr@example.com');
-    await page.fill('[name="password"]', 'password123');
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL('/portal/dashboard');
-  });
-  
-  test('can create new employee', async ({ page }) => {
-    await page.click('text=Employees');
-    await page.click('text=Add Employee');
-    
-    await page.fill('[name="name"]', 'New Employee');
-    await page.fill('[name="email"]', 'new@example.com');
-    await page.selectOption('[name="department"]', 'Engineering');
-    
-    await page.click('button[type="submit"]');
-    
-    await expect(page.locator('.toast-success'))
-      .toContainText('Employee created');
-    await expect(page.locator('.employee-list'))
-      .toContainText('New Employee');
-  });
-});
+    test.beforeEach(async ({ page }) => {
+        await page.goto('/auth/login')
+        await page.fill('[name="email"]', 'hr@example.com')
+        await page.fill('[name="password"]', 'password123')
+        await page.click('button[type="submit"]')
+        await expect(page).toHaveURL('/portal/dashboard')
+    })
+
+    test('can create new employee', async ({ page }) => {
+        await page.click('text=Employees')
+        await page.click('text=Add Employee')
+
+        await page.fill('[name="name"]', 'New Employee')
+        await page.fill('[name="email"]', 'new@example.com')
+        await page.selectOption('[name="department"]', 'Engineering')
+
+        await page.click('button[type="submit"]')
+
+        await expect(page.locator('.toast-success')).toContainText('Employee created')
+        await expect(page.locator('.employee-list')).toContainText('New Employee')
+    })
+})
 ```
 
 ---
@@ -399,10 +397,10 @@ test.describe('Employee Management', () => {
 
 ### Test Coverage Requirements
 
-| Type | Minimum Coverage |
-|------|-----------------|
-| Contracts | 100% |
+| Type         | Minimum Coverage           |
+| ------------ | -------------------------- |
+| Contracts    | 100%                       |
 | Repositories | 100% (including isolation) |
-| Services | 80% |
-| Controllers | 70% |
-| E2E | Critical flows only |
+| Services     | 80%                        |
+| Controllers  | 70%                        |
+| E2E          | Critical flows only        |

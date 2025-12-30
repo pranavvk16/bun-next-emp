@@ -82,6 +82,7 @@ Employee Nest is an enterprise-grade, multi-tenant Human Resource Management Sys
 ```
 
 **Why this matters:**
+
 - Frontend and backend use the EXACT same types
 - Schema drift = compile error
 - Runtime validation with Zod
@@ -128,34 +129,34 @@ employee-nest/
 
 ### Frontend (apps/web)
 
-| Purpose | Technology |
-|---------|------------|
-| Framework | React 19 |
-| Bundler | Vite 6 |
-| Routing | React Router 7 |
-| State | Zustand 5 |
-| HTTP | Axios |
-| Forms | React Hook Form + Zod |
-| Styling | CSS |
+| Purpose   | Technology            |
+| --------- | --------------------- |
+| Framework | React 19              |
+| Bundler   | Vite 6                |
+| Routing   | React Router 7        |
+| State     | Zustand 5             |
+| HTTP      | Axios                 |
+| Forms     | React Hook Form + Zod |
+| Styling   | CSS                   |
 
 ### Backend (apps/api)
 
-| Purpose | Technology |
-|---------|------------|
-| Runtime |  Bun |
-| Framework | Express 4 |
-| Database | MongoDB 7 |
-| ODM | Mongoose 8 |
-| Validation | Zod 3 |
-| Auth | JWT |
+| Purpose    | Technology |
+| ---------- | ---------- |
+| Runtime    | Bun        |
+| Framework  | Express 4  |
+| Database   | MongoDB 7  |
+| ODM        | Mongoose 8 |
+| Validation | Zod 3      |
+| Auth       | JWT        |
 
 ### Shared (packages)
 
-| Package | Purpose |
-|---------|---------|
-| `contracts` | Zod schemas, TypeScript types |
-| `database` | Mongoose models, repositories |
-| `config` | Environment schemas, constants |
+| Package      | Purpose                                       |
+| ------------ | --------------------------------------------- |
+| `contracts`  | Zod schemas, TypeScript types                 |
+| `database`   | Mongoose models, repositories                 |
+| `config`     | Environment schemas, constants                |
 | `validation` | Indian-specific validators (PAN, phone, etc.) |
 
 ---
@@ -287,30 +288,30 @@ modules/employee/
 
 ### Error Types
 
-| Error | HTTP Status | Description |
-|-------|-------------|-------------|
-| `ValidationError` | 400 | Invalid input data |
-| `UnauthorizedError` | 401 | Missing or invalid token |
-| `ForbiddenError` | 403 | Insufficient permissions |
-| `NotFoundError` | 404 | Resource not found |
-| `ConflictError` | 409 | Duplicate resource |
-| `InternalError` | 500 | Server error |
+| Error               | HTTP Status | Description              |
+| ------------------- | ----------- | ------------------------ |
+| `ValidationError`   | 400         | Invalid input data       |
+| `UnauthorizedError` | 401         | Missing or invalid token |
+| `ForbiddenError`    | 403         | Insufficient permissions |
+| `NotFoundError`     | 404         | Resource not found       |
+| `ConflictError`     | 409         | Duplicate resource       |
+| `InternalError`     | 500         | Server error             |
 
 ### Error Response Format
 
 ```json
 {
-  "success": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid input data",
-    "details": [
-      {
-        "path": ["email"],
-        "message": "Invalid email format"
-      }
-    ]
-  }
+    "success": false,
+    "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Invalid input data",
+        "details": [
+            {
+                "path": ["email"],
+                "message": "Invalid email format"
+            }
+        ]
+    }
 }
 ```
 
@@ -353,7 +354,8 @@ modules/employee/
 
 **Decision**: Create a separate `packages/contracts` package for all type definitions.
 
-**Rationale**: 
+**Rationale**:
+
 - Single source of truth for API contracts
 - Both frontend and backend import the same types
 - Schema drift causes compile errors
@@ -364,6 +366,7 @@ modules/employee/
 **Decision**: All database access goes through repositories that extend `BaseRepository`.
 
 **Rationale**:
+
 - Automatic tenant scoping
 - Consistent interface for data access
 - Easy to mock for testing
@@ -374,6 +377,7 @@ modules/employee/
 **Decision**: Use React + Vite as a pure SPA, not Next.js.
 
 **Rationale**:
+
 - Simpler deployment (static files + API)
 - No server-side complexity
 - Clearer separation between frontend and backend
@@ -384,6 +388,7 @@ modules/employee/
 **Decision**: Use Express with a modular structure instead of NestJS.
 
 **Rationale**:
+
 - Simpler, less magic
 - Easier to understand for AI code generation
 - Sufficient for HRMS requirements

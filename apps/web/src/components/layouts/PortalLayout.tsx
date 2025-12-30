@@ -8,7 +8,7 @@ import {
     Settings,
     LogOut,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useAuthStore } from '@/stores/auth.store'
@@ -76,10 +76,11 @@ export function PortalLayout() {
                             className={({ isActive }) => `
                 flex items-center gap-3 px-3 py-2.5 rounded-lg
                 transition-colors duration-200
-                ${isActive
-                                    ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                                    : 'text-sidebar-foreground hover:bg-sidebar-accent'
-                                }
+                ${
+                    isActive
+                        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                        : 'text-sidebar-foreground hover:bg-sidebar-accent'
+                }
               `}
                         >
                             <item.icon size={20} />

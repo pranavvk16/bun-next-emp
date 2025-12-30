@@ -4,10 +4,10 @@
 // ============================================
 
 // Auth
-export * from './auth';
+export * from './auth'
 
 // Tenant
-export * from './tenant';
+export * from './tenant'
 
 // Shared
-export * from './shared';
+export * from './shared'

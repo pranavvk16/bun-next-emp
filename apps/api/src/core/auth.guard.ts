@@ -4,18 +4,19 @@ import { JWTPayloadSchema } from '@employee-nest/contracts'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key-change-in-production'
 
-export const authGuard = async (req: Request, res: Response, next: NextFunction) => {
+export const authGuard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
         const authHeader = req.headers.authorization
 
         if (!authHeader?.startsWith('Bearer ')) {
-            return res.status(401).json({
+            res.status(401).json({
                 success: false,
                 error: {
                     code: 'UNAUTHORIZED',
                     message: 'Missing authorization header',
                 },
             })
+            return
         }
 
         const token = authHeader.substring(7)
@@ -23,13 +24,14 @@ export const authGuard = async (req: Request, res: Response, next: NextFunction)
 
         const payload = JWTPayloadSchema.safeParse(decoded)
         if (!payload.success) {
-            return res.status(401).json({
+            res.status(401).json({
                 success: false,
                 error: {
                     code: 'UNAUTHORIZED',
                     message: 'Invalid token payload',
                 },
             })
+            return
         }
 
         req.context = {
@@ -41,7 +43,7 @@ export const authGuard = async (req: Request, res: Response, next: NextFunction)
 
         next()
     } catch {
-        return res.status(401).json({
+        res.status(401).json({
             success: false,
             error: {
                 code: 'UNAUTHORIZED',

@@ -82,10 +82,15 @@ export function PortalDashboard() {
                                 {stat.trend === 'down' && (
                                     <ArrowDownRight className="h-4 w-4 text-destructive" />
                                 )}
-                                <span className={`text-xs ${stat.trend === 'up' ? 'text-success' :
-                                        stat.trend === 'down' ? 'text-destructive' :
-                                            'text-muted-foreground'
-                                    }`}>
+                                <span
+                                    className={`text-xs ${
+                                        stat.trend === 'up'
+                                            ? 'text-success'
+                                            : stat.trend === 'down'
+                                              ? 'text-destructive'
+                                              : 'text-muted-foreground'
+                                    }`}
+                                >
                                     {stat.change}
                                 </span>
                             </div>
@@ -136,7 +141,9 @@ export function PortalDashboard() {
                                         <div className="h-2 w-2 rounded-full bg-primary" />
                                         <span className="text-foreground">{activity.action}</span>
                                     </div>
-                                    <span className="text-sm text-muted-foreground">{activity.time}</span>
+                                    <span className="text-sm text-muted-foreground">
+                                        {activity.time}
+                                    </span>
                                 </div>
                             ))}
                         </div>

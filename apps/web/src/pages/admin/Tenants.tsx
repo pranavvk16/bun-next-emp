@@ -54,9 +54,7 @@ export function Tenants() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">Tenants</h1>
-                    <p className="text-muted-foreground mt-1">
-                        Manage all organization accounts
-                    </p>
+                    <p className="text-muted-foreground mt-1">Manage all organization accounts</p>
                 </div>
                 <Button onClick={() => setIsCreateModalOpen(true)}>
                     <Plus size={20} />
@@ -97,8 +95,10 @@ export function Tenants() {
                         </CardHeader>
                         <CardContent>
                             <div className="flex items-center justify-between">
-                                <span className={`text-sm px-3 py-1 rounded-full ${statusColors[tenant.status!]}`}>
-                                    {tenant.status}
+                                <span
+                                    className={`text-sm px-3 py-1 rounded-full ${tenant.status ? statusColors[tenant.status] : 'bg-muted text-muted-foreground'}`}
+                                >
+                                    {tenant.status ?? 'Unknown'}
                                 </span>
                                 <span className="text-sm text-muted-foreground">
                                     Created {tenant.createdAt?.toLocaleDateString()}
@@ -115,7 +115,9 @@ export function Tenants() {
                     <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                     <h3 className="text-lg font-medium text-foreground">No tenants found</h3>
                     <p className="text-muted-foreground mt-1">
-                        {search ? 'Try a different search term' : 'Create your first tenant to get started'}
+                        {search
+                            ? 'Try a different search term'
+                            : 'Create your first tenant to get started'}
                     </p>
                 </div>
             )}

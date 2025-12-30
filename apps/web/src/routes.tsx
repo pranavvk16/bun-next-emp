@@ -50,9 +50,7 @@ const router = createBrowserRouter([
                 </RoleGuard>
             </AuthGuard>
         ),
-        children: [
-            { index: true, element: <PortalDashboard /> },
-        ],
+        children: [{ index: true, element: <PortalDashboard /> }],
     },
 ])
 
