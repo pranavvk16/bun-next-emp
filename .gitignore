@@ -16,11 +16,7 @@ out
 *.tsbuildinfo
 .eslintcache
 
-# Environment
-# .env
-# .env.local
-# .env.*.local
-# !.env.example
+
 
 # Logs
 logs
